@@ -1,0 +1,19 @@
+packages: . hspec-codewars-0.1.0 hspec-formatters-codewars-0.3.0
+index-state: 2026-10-28T00:00:00Z
+write-ghc-environment-files: always
+optimization: 1
+jobs: 4
+
+-- GHC 9.14.1 provides template-haskell 2.24.0.0. Persistent's
+-- published upper bound is stale; keep this exception limited and pinned.
+-- https://github.com/yesodweb/persistent/issues/1619
+-- Must pass the Template Haskell + SQLite smoke test before release.
+-- string-random's containers < 0.8 bound is also stale: GHC 9.14.1 ships
+-- containers 0.8, and without this the solver falls back to fakedata 0.6.1,
+-- which does not compile on 9.14. fakedata 1.0.5 builds and passes the smoke test.
+allow-newer: persistent:template-haskell, string-random:containers
+constraints:
+  fakedata == 1.0.5,
+  persistent == 2.18.1.0,
+  template-haskell == 2.24.0.0,
+  haskell-src-exts == 1.24.0
