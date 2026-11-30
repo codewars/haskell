@@ -7,7 +7,16 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # Build on each platform the release publishes, on native runners.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux/amd64
+            runner: ubuntu-24.04
+          - platform: linux/arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
     if: ${{ github.repository == 'codewars/haskell' }}
     steps:
       - uses: actions/checkout@v4
@@ -17,17 +26,18 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: .
+          platforms: ${{ matrix.platform }}
           push: false
           # Make the image available in next step
           load: true
           tags: ghcr.io/codewars/haskell:latest
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=${{ matrix.platform }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.platform }}
 
       - name: Run Passing Example
         run: bin/run passing
 
       - name: Report Image Size
         run: |
-          echo "## Image Size" >> $GITHUB_STEP_SUMMARY
+          echo "## Image Size (${{ matrix.platform }})" >> $GITHUB_STEP_SUMMARY
           docker image inspect --format '{{.Size}}' ghcr.io/codewars/haskell:latest | numfmt --to=si --suffix=B >> $GITHUB_STEP_SUMMARY
