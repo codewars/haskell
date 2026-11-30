@@ -1,0 +1,1 @@
+module CodewarsDependencies where
